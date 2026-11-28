@@ -1,0 +1,52 @@
+name: Decode preview bundle
+
+on:
+  push:
+    paths:
+      - '_b64/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: decode-b64
+  cancel-in-progress: false
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Decode bundle, remove staging tree, push
+        run: |
+          set -euo pipefail
+          git pull --ff-only origin main || true
+          if [ ! -f _b64/bundle/count ]; then echo "no bundle"; exit 0; fi
+          need=$(tr -d '[:space:]' < _b64/bundle/count)
+          have=$(ls _b64/bundle/ | grep -c '^part' || true)
+          if [ "$have" -lt "$need" ]; then echo "Bundle incomplete: $have/$need"; exit 0; fi
+          cat $(ls _b64/bundle/part* | sort) | base64 -d > /tmp/bundle.tar
+          echo "$(tr -d '[:space:]' < _b64/bundle/sha256)  /tmp/bundle.tar" | sha256sum -c -
+          tar -xf /tmp/bundle.tar
+          git rm -r -q _b64
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
+          git commit -q -m "Unpack static preview (Manus design)"
+          git push
+
+      - name: Try to switch on GitHub Pages (main, root)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" -f "source[branch]=main" -f "source[path]=/" || \
+          gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f "source[branch]=main" -f "source[path]=/" || true
