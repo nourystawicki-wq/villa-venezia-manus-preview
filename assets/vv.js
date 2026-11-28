@@ -130,3 +130,49 @@
   }
   document.querySelectorAll('.vv-review-more').forEach(function (b) { b.addEventListener('click', function () { var r = b.parentNode; var o = r.classList.toggle('is-open'); b.textContent = o ? 'Свернуть' : 'Читать полностью'; }); });
 })();
+
+/* Карта 2ГИС: сначала плавное увеличение, затем маршрут от текущего места */
+(function () {
+  var lb = document.getElementById('vv-map-lb');
+  if (!lb) return;
+  var im = lb.querySelector('img');
+  var closeBtn = lb.querySelector('.vv-map-lb-close');
+  var goTimer = 0;
+  function closeLb() {
+    lb.hidden = true;
+    lb.classList.remove('is-zoom');
+    document.documentElement.style.overflow = '';
+    if (goTimer) { clearTimeout(goTimer); goTimer = 0; }
+  }
+  function openGis(url) {
+    var w = window.open(url, '_blank', 'noopener');
+    if (!w) location.href = url;
+  }
+  document.querySelectorAll('[data-vv-map-zoom]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var url = a.getAttribute('href');
+      var src = a.querySelector('img');
+      im.src = src ? (src.currentSrc || src.src) : '';
+      lb.hidden = false;
+      lb.classList.remove('is-zoom');
+      document.documentElement.style.overflow = 'hidden';
+      requestAnimationFrame(function () { requestAnimationFrame(function () { lb.classList.add('is-zoom'); }); });
+      goTimer = setTimeout(function () { openGis(url); }, 800);
+    });
+  });
+  if (closeBtn) closeBtn.addEventListener('click', closeLb);
+  lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
+})();
+
+/* Подвал: волна подсветки только когда он в кадре */
+(function () {
+  var foot = document.querySelector('.site-footer');
+  if (!foot || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) { foot.classList.add('is-inview'); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { foot.classList.toggle('is-inview', en.isIntersecting); });
+  }, { threshold: 0.18 });
+  io.observe(foot);
+})();
