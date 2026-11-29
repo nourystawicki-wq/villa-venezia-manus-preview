@@ -18,11 +18,20 @@ img{max-width:100%;height:auto}
  .nav-flyout a{color:rgba(255,255,255,.86)!important;font-size:11px!important}
  .nav-lead-button{justify-content:center!important;margin-top:12px;border-color:rgba(255,255,255,.5)!important;color:#fff!important}
 }
-/* hero день → ночь */
+/* hero: видео смены дня и ночи; финальный кадр держим картинкой вечера */
 .vv-hero{position:relative}
-.vv-hero img.vv-day,.vv-hero img.vv-night{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 2.4s ease}
-.vv-hero img.vv-night{opacity:0}.vv-hero.is-night img.vv-night{opacity:1}
+.home-hero>.vv-hero-still,.home-hero>.vv-hero-video{
+  position:absolute;inset:0;z-index:-2;width:100%;height:100%;
+  object-fit:cover;object-position:50% 56%;pointer-events:none
+}
+.vv-hero-still-night{opacity:0}
+.vv-hero.is-night .vv-hero-still-night{opacity:1}
+.vv-hero.is-night .vv-hero-video{opacity:0}
 .vv-daynight{position:absolute;z-index:3;left:4.5vw;bottom:22px;padding:8px 14px;border:1px solid rgba(255,255,255,.5)!important;border-radius:999px;background:rgba(21,61,55,.45);color:#fff;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)}
+@media (prefers-reduced-motion:reduce){
+  .vv-hero .vv-hero-video{display:none!important}
+  .vv-hero:not(.is-day) .vv-hero-still-night{opacity:1}
+}
 .vv-shock{display:inline-block;margin:14px 0 4px;padding:9px 16px;border-radius:999px;background:var(--terra);color:#fff;font-weight:700;font-size:15px;letter-spacing:.01em;box-shadow:0 10px 28px rgba(195,91,63,.35)}
 .home-hero-note strong{font-size:22px;line-height:1.1}
 /* текстовые блоки */

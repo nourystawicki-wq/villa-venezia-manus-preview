@@ -95,18 +95,73 @@
     });
   });
 
-  /* --- Первый экран: день → ночь --- */
+  /* --- Первый экран: видео день → ночь, последний кадр остаётся --- */
   document.querySelectorAll('.vv-hero').forEach(function (h) {
-    var night = h.querySelector('img.vv-night');
-    if (!night) return;
-    night.loading = 'eager';
+    var v = h.querySelector('.vv-hero-video');
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'vv-daynight'; b.textContent = 'День / Ночь';
-    b.addEventListener('click', function () { h.classList.toggle('is-night'); h.classList.add('is-manual'); });
+    b.type = 'button';
+    b.className = 'vv-daynight';
+    b.textContent = 'День / Ночь';
+    b.setAttribute('aria-label', 'Переключить день и ночь');
     h.appendChild(b);
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTimeout(function () { if (!h.classList.contains('is-manual')) h.classList.add('is-night'); }, 4000);
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function showNight() {
+      h.classList.add('is-night');
+      h.classList.remove('is-day');
+      if (v) { try { v.pause(); } catch (e) {} }
     }
+    function showDayStill() {
+      h.classList.remove('is-night');
+      h.classList.add('is-day');
+      if (v) { try { v.pause(); v.currentTime = 0; } catch (e) {} }
+    }
+    function playFromStart() {
+      h.classList.remove('is-night');
+      h.classList.remove('is-day');
+      if (!v) return;
+      try { v.currentTime = 0; } catch (e) {}
+      v.muted = true;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { showDayStill(); });
+    }
+    function jumpToEnd() {
+      if (v && isFinite(v.duration) && v.duration > 0) {
+        try { v.currentTime = Math.max(0, v.duration - 0.04); } catch (e) {}
+        try { v.pause(); } catch (e) {}
+      }
+      showNight();
+    }
+
+    if (reduce) {
+      showNight();
+      if (v) {
+        v.removeAttribute('autoplay');
+        try { v.pause(); } catch (e) {}
+      }
+    } else if (v) {
+      v.muted = true;
+      v.defaultMuted = true;
+      v.setAttribute('muted', '');
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      v.setAttribute('webkit-playsinline', '');
+      v.addEventListener('ended', function () { jumpToEnd(); });
+      var playPromise = v.play();
+      if (playPromise && playPromise.catch) playPromise.catch(function () { /* остаётся дневной постер */ });
+    }
+
+    b.addEventListener('click', function () {
+      h.classList.add('is-manual');
+      var atNight = h.classList.contains('is-night') || (v && !v.paused && false) || (v && v.ended);
+      if (v && isFinite(v.duration) && v.duration > 0 && v.currentTime >= v.duration - 0.15) atNight = true;
+      if (atNight || (reduce && !h.classList.contains('is-day') && h.classList.contains('is-night'))) {
+        if (reduce) showDayStill();
+        else playFromStart();
+      } else {
+        jumpToEnd();
+      }
+    });
   });
 })();
 
