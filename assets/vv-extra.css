@@ -181,29 +181,45 @@ dialog.vv-window[open]{position:fixed;inset:0;margin:auto;height:fit-content}
 .vv-stas-title{font:600 26px/1 var(--display);color:var(--ink)}
 .vv-stas-card small{font-size:12px;color:var(--ink-soft);line-height:1.4}
 
-/* Подвал: мягкая волна «нажми на меня» */
-.site-footer .footer-nav-link{animation:none}
+/* Подвал: волна по группам — сначала заголовок (scale + вспышка), затем подпункты */
+.footer-column{overflow:visible}
+.site-footer .footer-nav-head,
+.site-footer .footer-nav-link{animation:none;transform-origin:left center}
+.site-footer .footer-nav-head{display:inline-block}
 @media (prefers-reduced-motion:no-preference){
+  .site-footer.is-inview .footer-nav-head{
+    animation:vv-footer-head var(--footer-cycle,28s) ease-in-out infinite;
+    animation-delay:var(--d,0s);
+  }
   .site-footer.is-inview .footer-nav-link{
-    animation:vv-footer-cue 9s ease-in-out infinite;
-    animation-delay:calc(var(--i, 0) * (9s / var(--footer-n, 23)));
+    animation:vv-footer-item var(--footer-cycle,28s) ease-in-out infinite;
+    animation-delay:var(--d,0s);
   }
 }
-@keyframes vv-footer-cue{
-  0%,7%,100%{color:rgba(255,255,255,.75);text-shadow:none;filter:none}
-  1.5%{color:#fff0c8;text-shadow:0 0 16px rgba(195,91,63,.5);filter:brightness(1.22)}
-  4%{color:#fff0c8;text-shadow:0 0 10px rgba(255,240,200,.35);filter:brightness(1.1)}
+/* 28 с цикл: заголовок 0–0,2 подъём, 0,2–1,2 удержание, 1,2–1,5 спад */
+@keyframes vv-footer-head{
+  0%,5.36%,100%{color:var(--sand);text-shadow:none;filter:none;transform:scale(1)}
+  .71%,4.29%{color:#fff0c8;text-shadow:0 0 18px rgba(195,91,63,.85),0 0 36px rgba(255,240,200,.55);filter:brightness(1.35);transform:scale(1.18)}
 }
+/* подпункт: 0,25 подъём, удержание ~0,8 с, спад; шаг 0,7 с даёт перекрытие */
+@keyframes vv-footer-item{
+  0%,4.82%,100%{color:rgba(255,255,255,.75);text-shadow:none;filter:none;transform:scale(1)}
+  .89%,3.75%{color:#fff0c8;text-shadow:0 0 14px rgba(195,91,63,.7),0 0 26px rgba(255,240,200,.4);filter:brightness(1.28);transform:scale(1.1)}
+}
+.site-footer .footer-nav-head:hover,
+.site-footer .footer-nav-head:focus-visible,
 .site-footer .footer-nav-link:hover,
 .site-footer .footer-nav-link:focus-visible{
   animation:none!important;
   color:#fff0c8;
   filter:brightness(1.2);
+  transform:none;
   outline:2px solid rgba(225,155,115,.72);
   outline-offset:4px;
 }
 @media (prefers-reduced-motion:reduce){
-  .site-footer .footer-nav-link{animation:none!important}
+  .site-footer .footer-nav-head,
+  .site-footer .footer-nav-link{animation:none!important;transform:none}
 }
 @media (max-width:720px){
   .vv-map-layout,.vv-stas-grid{grid-template-columns:1fr}
