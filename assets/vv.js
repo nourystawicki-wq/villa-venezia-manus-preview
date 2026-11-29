@@ -95,16 +95,18 @@
     });
   });
 
-  /* --- Первый экран: видео день → ночь, последний кадр остаётся --- */
+  /* --- Первый экран: по умолчанию солнечный день, вечер только по кнопке --- */
   document.querySelectorAll('.vv-hero').forEach(function (h) {
     var v = h.querySelector('.vv-hero-video');
+    var variant = (document.documentElement.dataset.hero || 'a').toLowerCase();
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'vv-daynight';
     b.textContent = 'День / Ночь';
-    b.setAttribute('aria-label', 'Переключить день и ночь');
+    b.setAttribute('aria-label', 'Показать вечер или вернуть солнечный день');
     h.appendChild(b);
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (variant === 'e' || variant === 'f') b.hidden = true;
 
     function showNight() {
       h.classList.add('is-night');
@@ -119,7 +121,7 @@
     function playFromStart() {
       h.classList.remove('is-night');
       h.classList.remove('is-day');
-      if (!v) return;
+      if (!v || reduce) { showDayStill(); return; }
       try { v.currentTime = 0; } catch (e) {}
       v.muted = true;
       var p = v.play();
@@ -133,34 +135,26 @@
       showNight();
     }
 
-    if (reduce) {
-      showNight();
-      if (v) {
-        v.removeAttribute('autoplay');
-        try { v.pause(); } catch (e) {}
-      }
-    } else if (v) {
+    if (v) {
+      v.removeAttribute('autoplay');
       v.muted = true;
       v.defaultMuted = true;
-      v.setAttribute('muted', '');
       v.playsInline = true;
+      v.setAttribute('muted', '');
       v.setAttribute('playsinline', '');
       v.setAttribute('webkit-playsinline', '');
+      try { v.pause(); v.currentTime = 0; } catch (e) {}
       v.addEventListener('ended', function () { jumpToEnd(); });
-      var playPromise = v.play();
-      if (playPromise && playPromise.catch) playPromise.catch(function () { /* остаётся дневной постер */ });
     }
+    showDayStill();
 
     b.addEventListener('click', function () {
       h.classList.add('is-manual');
-      var atNight = h.classList.contains('is-night') || (v && !v.paused && false) || (v && v.ended);
+      var atNight = h.classList.contains('is-night') || (v && v.ended);
       if (v && isFinite(v.duration) && v.duration > 0 && v.currentTime >= v.duration - 0.15) atNight = true;
-      if (atNight || (reduce && !h.classList.contains('is-day') && h.classList.contains('is-night'))) {
-        if (reduce) showDayStill();
-        else playFromStart();
-      } else {
-        jumpToEnd();
-      }
+      if (atNight) showDayStill();
+      else if (reduce) showNight();
+      else playFromStart();
     });
   });
 })();

@@ -18,19 +18,177 @@ img{max-width:100%;height:auto}
  .nav-flyout a{color:rgba(255,255,255,.86)!important;font-size:11px!important}
  .nav-lead-button{justify-content:center!important;margin-top:12px;border-color:rgba(255,255,255,.5)!important;color:#fff!important}
 }
-/* hero: видео смены дня и ночи; финальный кадр держим картинкой вечера */
+/* hero: солнечный дом без тёмного оверлея; варианты ?hero=a|b|c|d|e|f */
 .vv-hero{position:relative}
-.home-hero>.vv-hero-still,.home-hero>.vv-hero-video{
-  position:absolute;inset:0;z-index:-2;width:100%;height:100%;
+.home-hero.vv-hero .home-hero-shade{display:none!important}
+.home-hero.vv-hero>.vv-hero-media{
+  position:absolute;inset:0;z-index:-2;overflow:hidden
+}
+.home-hero.vv-hero .vv-hero-still,.home-hero.vv-hero .vv-hero-video{
+  position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:50% 56%;pointer-events:none
 }
-.vv-hero-still-night{opacity:0}
+.vv-hero-still-night,.vv-hero-still-back,.vv-hero-still-cartoon{opacity:0}
+.vv-hero.is-night .vv-hero-still-day{opacity:0}
 .vv-hero.is-night .vv-hero-still-night{opacity:1}
 .vv-hero.is-night .vv-hero-video{opacity:0}
-.vv-daynight{position:absolute;z-index:3;left:4.5vw;bottom:22px;padding:8px 14px;border:1px solid rgba(255,255,255,.5)!important;border-radius:999px;background:rgba(21,61,55,.45);color:#fff;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(8px)}
+
+/* A (по умолчанию): бумажная плашка, тёмно-зелёный текст, кадр не затемнён */
+.home-hero.vv-hero{color:var(--ink)}
+.home-hero.vv-hero .home-hero-content{
+  position:relative;z-index:2;max-width:640px;
+  padding:28px 32px 30px;border-radius:24px;
+  background:rgba(244,240,232,.95);
+  box-shadow:0 18px 50px rgba(21,61,55,.14);
+  backdrop-filter:blur(10px)
+}
+.home-hero.vv-hero h1{color:var(--ink)}
+.home-hero.vv-hero .hero-eyebrow{color:#a3472f}
+.home-hero.vv-hero .home-hero-content>p:not(.hero-eyebrow):not(.vv-shock){color:var(--ink-soft)}
+.home-hero.vv-hero .hero-text-link{color:var(--ink);border-bottom-color:currentColor}
+.home-hero.vv-hero .home-hero-note{
+  display:grid!important;z-index:2;color:var(--ink);
+  padding:14px 18px 14px 18px;border-left:0;
+  border-radius:18px;background:rgba(244,240,232,.95);
+  box-shadow:0 12px 36px rgba(21,61,55,.12)
+}
+.home-hero.vv-hero .home-hero-note span{color:#a3472f;opacity:1}
+.home-hero.vv-hero .home-hero-note strong{color:var(--ink)}
+.vv-daynight{
+  position:absolute;z-index:3;left:4.5vw;bottom:22px;
+  padding:8px 14px;border:1px solid rgba(21,61,55,.35)!important;border-radius:999px;
+  background:rgba(244,240,232,.94);color:var(--ink);
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer
+}
 @media (prefers-reduced-motion:reduce){
   .vv-hero .vv-hero-video{display:none!important}
-  .vv-hero:not(.is-day) .vv-hero-still-night{opacity:1}
+}
+
+/* B: без плашки, только мягкий светлый ореол у букв */
+html[data-hero="b"] .home-hero.vv-hero .home-hero-content,
+html[data-hero="b"] .home-hero.vv-hero .home-hero-note{
+  background:none;box-shadow:none;backdrop-filter:none;padding:0
+}
+html[data-hero="b"] .home-hero.vv-hero .home-hero-note{padding:10px 0 10px 18px;border-left:1px solid var(--ink);border-radius:0}
+html[data-hero="b"] .home-hero.vv-hero,
+html[data-hero="b"] .home-hero.vv-hero h1,
+html[data-hero="b"] .home-hero.vv-hero .hero-eyebrow,
+html[data-hero="b"] .home-hero.vv-hero .hero-text-link,
+html[data-hero="b"] .home-hero.vv-hero .home-hero-note,
+html[data-hero="b"] .home-hero.vv-hero .home-hero-note span,
+html[data-hero="b"] .home-hero.vv-hero .home-hero-note strong{
+  color:var(--ink);
+  text-shadow:0 0 6px #fff,0 0 14px #fffdf8,0 0 28px rgba(255,253,248,.95),0 1px 0 #fff
+}
+html[data-hero="b"] .home-hero.vv-hero.is-night,
+html[data-hero="b"] .home-hero.vv-hero.is-night h1,
+html[data-hero="b"] .home-hero.vv-hero.is-night .hero-eyebrow,
+html[data-hero="b"] .home-hero.vv-hero.is-night .hero-text-link,
+html[data-hero="b"] .home-hero.vv-hero.is-night .home-hero-note,
+html[data-hero="b"] .home-hero.vv-hero.is-night .home-hero-note span,
+html[data-hero="b"] .home-hero.vv-hero.is-night .home-hero-note strong{
+  color:#fff8e8;
+  text-shadow:0 1px 2px rgba(12,40,34,.75),0 0 16px rgba(12,40,34,.5)
+}
+
+/* C: солнечное фото сверху во всю ширину, текст на бумаге под ним */
+html[data-hero="c"] .home-hero.vv-hero{
+  display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,.8fr);
+  grid-template-rows:minmax(40vh,48vh) auto;
+  min-height:0;padding:0;align-items:stretch;background:var(--paper);color:var(--ink)
+}
+html[data-hero="c"] .home-hero.vv-hero>.vv-hero-media{
+  position:relative;inset:auto;z-index:0;grid-column:1/-1;grid-row:1;min-height:40vh
+}
+html[data-hero="c"] .home-hero.vv-hero .home-hero-content{
+  grid-column:1;grid-row:2;max-width:none;
+  margin:0;padding:28px 5vw 28px;border-radius:0;
+  background:transparent;box-shadow:none;backdrop-filter:none
+}
+html[data-hero="c"] .home-hero.vv-hero .home-hero-note{
+  grid-column:2;grid-row:2;position:relative;right:auto;bottom:auto;
+  align-self:center;margin:0 5vw 0 0;
+  background:transparent;box-shadow:none
+}
+html[data-hero="c"] .home-hero.vv-hero .vv-daynight{
+  position:relative;left:auto;top:auto;bottom:auto;
+  grid-column:1/-1;grid-row:1;align-self:end;justify-self:start;
+  margin:0 0 18px 4.5vw;z-index:3
+}
+
+/* D: тонкая светлая вуаль только в зоне текста */
+html[data-hero="d"] .home-hero.vv-hero .home-hero-content,
+html[data-hero="d"] .home-hero.vv-hero .home-hero-note{
+  background:transparent;box-shadow:none;backdrop-filter:none
+}
+html[data-hero="d"] .home-hero.vv-hero .home-hero-content{padding:28px 12px 28px 0}
+html[data-hero="d"] .home-hero.vv-hero .home-hero-shade{
+  display:block!important;z-index:-1;
+  background:linear-gradient(90deg,rgba(244,240,232,.9) 0%,rgba(244,240,232,.62) 34%,rgba(244,240,232,0) 68%),
+             linear-gradient(0deg,rgba(244,240,232,.28) 0%,rgba(244,240,232,0) 48%)
+}
+
+/* E: задний фасад со стульями — фото справа (или сверху на мобиле), текст на бумаге */
+html[data-hero="e"] .vv-hero-still-day,
+html[data-hero="e"] .vv-hero-video,
+html[data-hero="e"] .vv-hero-still-night,
+html[data-hero="e"] .vv-hero-still-cartoon{opacity:0}
+html[data-hero="e"] .vv-hero-still-back{opacity:1;object-position:50% 10%}
+html[data-hero="e"] .vv-daynight,
+html[data-hero="f"] .vv-daynight{display:none}
+html[data-hero="e"] .home-hero.vv-hero{
+  display:grid;grid-template-columns:1fr 1.1fr;
+  min-height:calc(100svh - 82px);padding:0;align-items:stretch;background:var(--paper)
+}
+html[data-hero="e"] .home-hero.vv-hero>.vv-hero-media{
+  position:relative;inset:auto;z-index:0;grid-column:2;grid-row:1/span 2;min-height:calc(100svh - 82px)
+}
+html[data-hero="e"] .home-hero.vv-hero .home-hero-content{
+  grid-column:1;grid-row:1;align-self:end;
+  max-width:none;margin:0;padding:48px 4vw 16px 5vw;
+  border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none
+}
+html[data-hero="e"] .home-hero.vv-hero .home-hero-note{
+  grid-column:1;grid-row:2;position:relative;right:auto;bottom:auto;
+  margin:0 4vw 56px 5vw;background:transparent;box-shadow:none
+}
+
+/* F: мультяшный солнечный дом */
+html[data-hero="f"] .vv-hero-still-day,
+html[data-hero="f"] .vv-hero-video,
+html[data-hero="f"] .vv-hero-still-night,
+html[data-hero="f"] .vv-hero-still-back{opacity:0}
+html[data-hero="f"] .vv-hero-still-cartoon{opacity:1;object-position:50% 60%}
+
+@media (max-width:720px){
+  .home-hero.vv-hero{
+    flex-direction:column;justify-content:flex-end;align-items:stretch;
+    padding:0 0 24px;overflow:hidden
+  }
+  .home-hero.vv-hero h1{font-size:clamp(40px,11.5vw,58px);margin:12px 0 14px}
+  .home-hero.vv-hero .home-hero-content{padding:18px 18px 16px;margin:0 16px}
+  .home-hero.vv-hero .home-hero-note{
+    position:relative;left:auto;right:auto;bottom:auto;
+    margin:10px 16px 0;max-width:none
+  }
+  .home-hero.vv-hero .vv-daynight{top:14px;bottom:auto;left:16px}
+  html[data-hero="c"] .home-hero.vv-hero{
+    display:grid;grid-template-columns:1fr;grid-template-rows:minmax(34vh,40vh) auto auto;padding:0
+  }
+  html[data-hero="c"] .home-hero.vv-hero .home-hero-content{grid-column:1;padding:22px 5vw 8px;margin:0}
+  html[data-hero="c"] .home-hero.vv-hero .home-hero-note{grid-column:1;grid-row:3;margin:0 5vw 16px}
+  html[data-hero="d"] .home-hero.vv-hero .home-hero-shade{
+    background:linear-gradient(180deg,rgba(244,240,232,0) 20%,rgba(244,240,232,.7) 58%,rgba(244,240,232,.92) 100%)
+  }
+  html[data-hero="b"] .home-hero.vv-hero .home-hero-note{margin:10px 16px 0}
+  html[data-hero="e"] .home-hero.vv-hero{
+    grid-template-columns:1fr;grid-template-rows:minmax(34vh,42vh) auto auto;min-height:0
+  }
+  html[data-hero="e"] .home-hero.vv-hero>.vv-hero-media{
+    grid-column:1;grid-row:1;min-height:34vh
+  }
+  html[data-hero="e"] .home-hero.vv-hero .home-hero-content{grid-column:1;grid-row:2;padding:22px 5vw 8px;margin:0}
+  html[data-hero="e"] .home-hero.vv-hero .home-hero-note{grid-column:1;grid-row:3;margin:0 5vw 16px}
 }
 .vv-shock{display:inline-block;margin:14px 0 4px;padding:9px 16px;border-radius:999px;background:var(--terra);color:#fff;font-weight:700;font-size:15px;letter-spacing:.01em;box-shadow:0 10px 28px rgba(195,91,63,.35)}
 .home-hero-note strong{font-size:22px;line-height:1.1}
