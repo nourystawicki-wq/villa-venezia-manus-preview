@@ -95,47 +95,20 @@
     });
   });
 
-  /* --- Первый экран: по умолчанию солнечный день, вечер только по кнопке --- */
+  /* --- Первый экран: по умолчанию солнечный день; один очень плавный уход в вечер и возврат --- */
   document.querySelectorAll('.vv-hero').forEach(function (h) {
     var v = h.querySelector('.vv-hero-video');
-    var variant = (document.documentElement.dataset.hero || 'a').toLowerCase();
+    var variant = (document.documentElement.dataset.hero || 'c').toLowerCase();
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'vv-daynight';
-    b.textContent = 'День / Ночь';
-    b.setAttribute('aria-label', 'Показать вечер или вернуть солнечный день');
-    h.appendChild(b);
-    if (variant === 'e' || variant === 'f') b.hidden = true;
+    var started = false;
+    var endFade = false;
+    var fadeMs = 3800;
+    var dayHoldMs = 5000;
+    var eveningHoldMs = 4500;
+    var targetClip = 11;
 
-    function showNight() {
-      h.classList.add('is-night');
-      h.classList.remove('is-day');
-      if (v) { try { v.pause(); } catch (e) {} }
-    }
-    function showDayStill() {
-      h.classList.remove('is-night');
-      h.classList.add('is-day');
-      if (v) { try { v.pause(); v.currentTime = 0; } catch (e) {} }
-    }
-    function playFromStart() {
-      h.classList.remove('is-night');
-      h.classList.remove('is-day');
-      if (!v || reduce) { showDayStill(); return; }
-      try { v.currentTime = 0; } catch (e) {}
-      v.muted = true;
-      var p = v.play();
-      if (p && p.catch) p.catch(function () { showDayStill(); });
-    }
-    function jumpToEnd() {
-      if (v && isFinite(v.duration) && v.duration > 0) {
-        try { v.currentTime = Math.max(0, v.duration - 0.04); } catch (e) {}
-        try { v.pause(); } catch (e) {}
-      }
-      showNight();
-    }
-
-    if (v) {
+    function prep() {
+      if (!v) return;
       v.removeAttribute('autoplay');
       v.muted = true;
       v.defaultMuted = true;
@@ -144,19 +117,58 @@
       v.setAttribute('playsinline', '');
       v.setAttribute('webkit-playsinline', '');
       try { v.pause(); v.currentTime = 0; } catch (e) {}
-      v.addEventListener('ended', function () { jumpToEnd(); });
     }
-    showDayStill();
+    function showDay() {
+      h.classList.remove('is-night', 'is-playing');
+      if (v) { try { v.pause(); } catch (e) {} }
+    }
+    function holdEvening() {
+      h.classList.add('is-night');
+      h.classList.remove('is-playing');
+    }
 
-    b.addEventListener('click', function () {
-      h.classList.add('is-manual');
-      var atNight = h.classList.contains('is-night') || (v && v.ended);
-      if (v && isFinite(v.duration) && v.duration > 0 && v.currentTime >= v.duration - 0.15) atNight = true;
-      if (atNight) showDayStill();
-      else if (reduce) showNight();
-      else playFromStart();
-    });
+    prep();
+    showDay();
+    if (variant === 'e' || variant === 'f' || reduce || !v) return;
+    requestAnimationFrame(function () { h.classList.add('is-ready'); });
+
+    function startClip() {
+      if (started) return;
+      started = true;
+      var dur = (v.duration && isFinite(v.duration) && v.duration > 0) ? v.duration : 5.166667;
+      v.playbackRate = Math.max(0.43, Math.min(0.52, dur / targetClip));
+      try { v.currentTime = 0; } catch (e) {}
+      v.muted = true;
+      h.classList.remove('is-night');
+      h.classList.add('is-playing');
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { showDay(); });
+    }
+    function armEndFade() {
+      if (endFade) return;
+      endFade = true;
+      holdEvening();
+      setTimeout(showDay, eveningHoldMs + fadeMs);
+    }
+    function maybeEndFade() {
+      if (endFade || !v.duration || !isFinite(v.duration)) return;
+      var left = (v.duration - v.currentTime) / (v.playbackRate || 1);
+      if (left <= fadeMs / 1000 + 0.05) armEndFade();
+    }
+
+    v.addEventListener('timeupdate', maybeEndFade);
+    v.addEventListener('ended', armEndFade);
+
+    setTimeout(function () {
+      if (v.readyState >= 2) startClip();
+      else {
+        var onReady = function () { startClip(); };
+        v.addEventListener('canplay', onReady, { once: true });
+        try { v.preload = 'auto'; } catch (e) {}
+      }
+    }, dayHoldMs);
   });
+
 })();
 
 /* Меню (статическая версия дизайна Manus) */

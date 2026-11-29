@@ -18,7 +18,7 @@ img{max-width:100%;height:auto}
  .nav-flyout a{color:rgba(255,255,255,.86)!important;font-size:11px!important}
  .nav-lead-button{justify-content:center!important;margin-top:12px;border-color:rgba(255,255,255,.5)!important;color:#fff!important}
 }
-/* hero: солнечный дом без тёмного оверлея; варианты ?hero=a|b|c|d|e|f */
+/* hero: солнечный дом без тёмного оверлея; по умолчанию C, варианты ?hero=a|b|c|d|e|f */
 .vv-hero{position:relative}
 .home-hero.vv-hero .home-hero-shade{display:none!important}
 .home-hero.vv-hero>.vv-hero-media{
@@ -28,12 +28,17 @@ img{max-width:100%;height:auto}
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:50% 56%;pointer-events:none
 }
-.vv-hero-still-night,.vv-hero-still-back,.vv-hero-still-cartoon{opacity:0}
-.vv-hero.is-night .vv-hero-still-day{opacity:0}
+.vv-hero-still-day{z-index:0}
+.vv-hero-still-night{z-index:1;opacity:0}
+.vv-hero-still-back,.vv-hero-still-cartoon{z-index:3;opacity:0}
+.vv-hero-video{z-index:2;opacity:0}
+.vv-hero.is-ready .vv-hero-still-night,
+.vv-hero.is-ready .vv-hero-video{transition:opacity 3.8s ease-in-out}
+.vv-hero.is-playing .vv-hero-video{opacity:1}
 .vv-hero.is-night .vv-hero-still-night{opacity:1}
 .vv-hero.is-night .vv-hero-video{opacity:0}
 
-/* A (по умолчанию): бумажная плашка, тёмно-зелёный текст, кадр не затемнён */
+/* A: бумажная плашка, тёмно-зелёный текст, кадр не затемнён */
 .home-hero.vv-hero{color:var(--ink)}
 .home-hero.vv-hero .home-hero-content{
   position:relative;z-index:2;max-width:640px;
@@ -54,12 +59,6 @@ img{max-width:100%;height:auto}
 }
 .home-hero.vv-hero .home-hero-note span{color:#a3472f;opacity:1}
 .home-hero.vv-hero .home-hero-note strong{color:var(--ink)}
-.vv-daynight{
-  position:absolute;z-index:3;left:4.5vw;bottom:22px;
-  padding:8px 14px;border:1px solid rgba(21,61,55,.35)!important;border-radius:999px;
-  background:rgba(244,240,232,.94);color:var(--ink);
-  font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer
-}
 @media (prefers-reduced-motion:reduce){
   .vv-hero .vv-hero-video{display:none!important}
 }
@@ -79,6 +78,15 @@ html[data-hero="b"] .home-hero.vv-hero .home-hero-note span,
 html[data-hero="b"] .home-hero.vv-hero .home-hero-note strong{
   color:var(--ink);
   text-shadow:0 0 6px #fff,0 0 14px #fffdf8,0 0 28px rgba(255,253,248,.95),0 1px 0 #fff
+}
+html[data-hero="b"] .home-hero.vv-hero.is-ready,
+html[data-hero="b"] .home-hero.vv-hero.is-ready h1,
+html[data-hero="b"] .home-hero.vv-hero.is-ready .hero-eyebrow,
+html[data-hero="b"] .home-hero.vv-hero.is-ready .hero-text-link,
+html[data-hero="b"] .home-hero.vv-hero.is-ready .home-hero-note,
+html[data-hero="b"] .home-hero.vv-hero.is-ready .home-hero-note span,
+html[data-hero="b"] .home-hero.vv-hero.is-ready .home-hero-note strong{
+  transition:color 3.8s ease-in-out,text-shadow 3.8s ease-in-out
 }
 html[data-hero="b"] .home-hero.vv-hero.is-night,
 html[data-hero="b"] .home-hero.vv-hero.is-night h1,
@@ -110,11 +118,6 @@ html[data-hero="c"] .home-hero.vv-hero .home-hero-note{
   align-self:center;margin:0 5vw 0 0;
   background:transparent;box-shadow:none
 }
-html[data-hero="c"] .home-hero.vv-hero .vv-daynight{
-  position:relative;left:auto;top:auto;bottom:auto;
-  grid-column:1/-1;grid-row:1;align-self:end;justify-self:start;
-  margin:0 0 18px 4.5vw;z-index:3
-}
 
 /* D: тонкая светлая вуаль только в зоне текста */
 html[data-hero="d"] .home-hero.vv-hero .home-hero-content,
@@ -134,8 +137,6 @@ html[data-hero="e"] .vv-hero-video,
 html[data-hero="e"] .vv-hero-still-night,
 html[data-hero="e"] .vv-hero-still-cartoon{opacity:0}
 html[data-hero="e"] .vv-hero-still-back{opacity:1;object-position:50% 10%}
-html[data-hero="e"] .vv-daynight,
-html[data-hero="f"] .vv-daynight{display:none}
 html[data-hero="e"] .home-hero.vv-hero{
   display:grid;grid-template-columns:1fr 1.1fr;
   min-height:calc(100svh - 82px);padding:0;align-items:stretch;background:var(--paper)
@@ -171,7 +172,6 @@ html[data-hero="f"] .vv-hero-still-cartoon{opacity:1;object-position:50% 60%}
     position:relative;left:auto;right:auto;bottom:auto;
     margin:10px 16px 0;max-width:none
   }
-  .home-hero.vv-hero .vv-daynight{top:14px;bottom:auto;left:16px}
   html[data-hero="c"] .home-hero.vv-hero{
     display:grid;grid-template-columns:1fr;grid-template-rows:minmax(34vh,40vh) auto auto;padding:0
   }
