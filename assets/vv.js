@@ -14,8 +14,13 @@
     (function (m, e, t, r, i, k, a) { m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date();
       k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
     })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
-    window.ym(+V.metrika, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });
+    /* metrikaMode: 'consent' (сейчас) — полный счётчик после «Принять»; 'basic' — базовый счётчик без Вебвизора и карты кликов сразу (только после решения юриста) */
+    var full = V.metrikaMode !== 'basic' || choice() === 'accepted';
+    window.ym(+V.metrika, 'init', { clickmap: full, trackLinks: true, accurateTrackBounce: true, webvisor: full });
     ymReady = true;
+    /* цели «дошёл до Цен / Контактов» */
+    if (/\/ceny\/$/.test(location.pathname)) goal('ceny_view');
+    if (/\/kontakty\/$/.test(location.pathname)) goal('kontakty_view');
     watchBlocks();
   }
 
@@ -53,7 +58,7 @@
   /* --- cookie-баннер --- */
   var box = document.getElementById('vv-cookie');
   var c = choice();
-  if (c === 'accepted') startMetrika();
+  if (c === 'accepted' || (V.metrikaMode === 'basic' && c !== 'declined')) startMetrika();
   else if (!c && box) box.hidden = false;
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-vv-cookie]');

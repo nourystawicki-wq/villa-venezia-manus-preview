@@ -392,3 +392,13 @@ dialog.vv-window[open]{position:fixed;inset:0;margin:auto;height:fit-content}
   .vv-map-layout,.vv-stas-grid{grid-template-columns:1fr}
   .vv-map-card img{aspect-ratio:4/5}
 }
+
+/* --- Вопросы и ответы (черновик) --- */
+.vv-faq{margin-top:28px;display:grid;gap:10px}
+.vv-faq-item{border:1px solid rgba(40,60,45,.18);border-radius:14px;padding:14px 18px;background:rgba(255,255,255,.55)}
+.vv-faq-item summary{cursor:pointer;font-weight:600;list-style:none}
+.vv-faq-item summary::-webkit-details-marker{display:none}
+.vv-faq-item summary::after{content:"+";float:right;font-weight:400}
+.vv-faq-item[open] summary::after{content:"–"}
+.vv-faq-item p{margin:10px 0 0}
+.vv-faq-item mark{background:#f6e3b4;padding:0 3px;border-radius:4px}
