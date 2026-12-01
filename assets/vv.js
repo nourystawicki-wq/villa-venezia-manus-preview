@@ -390,9 +390,13 @@
     if (timer) clearInterval(timer);
     timer = null;
     if (reduce) return;
-    timer = setInterval(next, 4800);
+    timer = setInterval(next, 7000);
   }
 
+  root.querySelectorAll('.vv-menubook-list').forEach(function (list) {
+    list.addEventListener('scroll', function () { restart(); }, { passive: true });
+    list.addEventListener('wheel', function (e) { e.stopPropagation(); restart(); }, { passive: true });
+  });
   if (prevBtn) prevBtn.addEventListener('click', function () { go(i - 1, true); });
   if (nextBtn) nextBtn.addEventListener('click', function () { go(i + 1, true); });
 
@@ -457,23 +461,29 @@
     pop.style.top = top + 'px';
     requestAnimationFrame(function () { pop.classList.add('is-on'); });
   }
-  pages.forEach(function (p) {
-    var src = p.getAttribute('data-photo') || '';
-    if (!src || p.getAttribute('data-kind') !== 'dish') return;
-    var title = p.querySelector('.vv-menubook-dish');
-    if (!title) return;
-    title.setAttribute('data-has-photo', '');
-    title.tabIndex = 0;
-    title.addEventListener('mouseenter', function () { if (!mobile()) showPop(p, title); });
-    title.addEventListener('mouseleave', hidePop);
-    title.addEventListener('focus', function () { showPop(p, title); });
-    title.addEventListener('blur', hidePop);
-    title.addEventListener('click', function (e) {
+  function bindPhoto(el, page) {
+    var src = el.getAttribute('data-photo') || '';
+    if (!src) return;
+    el.setAttribute('data-has-photo', '');
+    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+    el.addEventListener('mouseenter', function () { if (!mobile()) showPop(el, el); });
+    el.addEventListener('mouseleave', hidePop);
+    el.addEventListener('focus', function () { showPop(el, el); });
+    el.addEventListener('blur', hidePop);
+    el.addEventListener('click', function (e) {
       if (!mobile()) return;
       e.stopPropagation();
       if (pop && pop.classList.contains('is-on')) hidePop();
-      else showPop(p, title);
+      else showPop(el, el);
     });
+  }
+  pages.forEach(function (p) {
+    if (p.getAttribute('data-kind') === 'dish' && p.getAttribute('data-photo')) {
+      var title = p.querySelector('.vv-menubook-dish') || p;
+      bindPhoto(p, p);
+      if (title !== p) bindPhoto(title, p);
+    }
+    p.querySelectorAll('.vv-menubook-item[data-photo]').forEach(function (item) { bindPhoto(item, p); });
   });
   document.addEventListener('click', function (e) {
     if (pop && !e.target.closest('.vv-menubook-dish, .vv-dish-pop')) hidePop();

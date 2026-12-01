@@ -687,8 +687,9 @@ html,body{overflow-x:hidden}
   max-width:380px;
   width:100%;
 }
-.vv-menubook{
+ .vv-menubook{
   position:relative;
+  /* height comes from stage */
   background:
     linear-gradient(180deg,rgba(255,255,255,.35),transparent 30%),
     linear-gradient(90deg,#efe4d2,#f7f1e6 8%,#f3eadc 92%,#e4d5be);
@@ -699,7 +700,7 @@ html,body{overflow-x:hidden}
     0 18px 40px rgba(21,61,55,.16),
     0 2px 0 rgba(255,255,255,.55) inset;
   padding:10px 12px 14px 18px;
-  min-height:420px;
+  min-height:510px;
 }
 .vv-menubook:before{
   content:"";
@@ -708,9 +709,9 @@ html,body{overflow-x:hidden}
   border-radius:2px;
   opacity:.55;
 }
-.vv-menubook-stage{
+ .vv-menubook-stage{
   position:relative;
-  height:430px;
+  height:520px;
   overflow:hidden;
   border-radius:2px 10px 10px 2px;
   background:#fbf7ef;
@@ -867,3 +868,48 @@ html,body{overflow-x:hidden}
 /* leftover Manus route label on every inner hero crumb */
 .inner-hero-content .hero-eyebrow:after,
 .vv-crumbs:after{content:none!important;display:none!important}
+
+/* Full banquet menu inside the flip-book */
+.vv-menubook-page[data-kind="section"]{
+  justify-content:flex-start;
+  padding:18px 14px 12px 18px;
+  overflow:hidden;
+}
+.vv-menubook-page[data-kind="section"] .vv-menubook-body{
+  display:flex;flex-direction:column;height:100%;min-height:0;position:relative;
+}
+.vv-menubook-page[data-kind="section"] .vv-menubook-body:after{
+  content:"";position:absolute;left:0;right:8px;bottom:0;height:26px;
+  background:linear-gradient(transparent,#fbf7ef 80%);
+  pointer-events:none;
+}
+.vv-menubook-section{
+  margin:0 0 8px;
+  font:600 22px/1.1 var(--display);
+  letter-spacing:-.03em;
+  flex:none;
+}
+.vv-menubook-list{
+  list-style:none;margin:0;padding:0 2px 0 0;
+  overflow:auto;flex:1;min-height:0;
+  -webkit-overflow-scrolling:touch;
+}
+.vv-menubook-item{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:2px 10px;
+  padding:3.5px 0;
+  border-bottom:1px dotted rgba(21,61,55,.16);
+  font-size:11px;
+  line-height:1.35;
+  color:var(--ink);
+}
+.vv-menubook-name{min-width:0}
+.vv-menubook-meta{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.vv-menubook-w{margin-right:8px;color:#3d5c56}
+.vv-menubook-item[data-photo]{cursor:pointer}
+.vv-menubook-item[data-photo] .vv-menubook-name{text-decoration:underline dotted;text-underline-offset:2px}
+@media (max-width:800px){
+  .vv-menubook-page[data-kind="section"]{min-height:360px}
+  .vv-menubook-item{font-size:12px}
+}
