@@ -242,3 +242,91 @@
   }, { threshold: 0.18 });
   io.observe(foot);
 })();
+
+/* Проявление блоков при прокрутке */
+(function () {
+  var nodes = document.querySelectorAll('[data-vv-reveal]');
+  if (!nodes.length) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) {
+    nodes.forEach(function (el) { el.classList.add('is-revealed'); });
+    return;
+  }
+  document.documentElement.classList.add('vv-reveal-armed');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      var delay = 0;
+      var parent = en.target.parentElement;
+      if (parent) {
+        var sibs = parent.querySelectorAll(':scope > [data-vv-reveal]');
+        var idx = Array.prototype.indexOf.call(sibs, en.target);
+        if (idx > 0) delay = Math.min(idx, 6) * 80;
+      }
+      if (delay) setTimeout(function () { en.target.classList.add('is-revealed'); }, delay);
+      else en.target.classList.add('is-revealed');
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  nodes.forEach(function (el) { io.observe(el); });
+})();
+
+/* Живые цифры: 17, 40, 20, 80, 500, 6 — только то, что помечено data-vv-count */
+(function () {
+  var nums = document.querySelectorAll('[data-vv-count]');
+  if (!nums.length) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  function run(el) {
+    var to = parseFloat(el.getAttribute('data-vv-count'));
+    if (!isFinite(to)) return;
+    var finalText = el.textContent.trim();
+    var t0 = performance.now();
+    var dur = 1200;
+    (function tick(now) {
+      var k = Math.min(1, (now - t0) / dur);
+      var eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = String(Math.round(to * eased));
+      if (k < 1) window.requestAnimationFrame(tick);
+      else el.textContent = finalText;
+    })(t0);
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      run(en.target);
+    });
+  }, { threshold: 0.45 });
+  nums.forEach(function (n) { io.observe(n); });
+})();
+
+/* «Люди говорят»: мягкая смена цитат */
+(function () {
+  var root = document.querySelector('.vv-people-quotes');
+  if (!root) return;
+  var items = root.querySelectorAll('.vv-quote');
+  if (items.length < 2) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var i = 0;
+  var timer = 0;
+  function next() {
+    items[i].classList.remove('is-on');
+    i = (i + 1) % items.length;
+    items[i].classList.add('is-on');
+  }
+  function start() {
+    if (timer) return;
+    timer = setInterval(next, 7000);
+  }
+  function stop() {
+    if (!timer) return;
+    clearInterval(timer);
+    timer = 0;
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop();
+    else start();
+  });
+  start();
+})();
