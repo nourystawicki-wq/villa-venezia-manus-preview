@@ -635,6 +635,11 @@ html,body{overflow-x:hidden}
 .inner-hero.has-image>img[src*="vv-occ-wedding"]{object-position:50% 28%}
 .inner-hero.has-image>img[src*="vv-gal-hall"]{object-position:50% 40%}
 .inner-hero.has-image>img[src*="vv-hall"]{object-position:50% 40%}
+.inner-hero.has-image>img[src*="day-night-poster"]{object-position:50% 56%}
+.inner-hero.has-image>img[src*="vv-hall-table"]{object-position:50% 50%}
+.inner-hero.has-image>img[src*="vv-banquet-tent"]{object-position:50% 48%}
+.inner-hero.has-image>img[src*="vv-lobby"]{object-position:50% 55%}
+.inner-hero.has-image>img[src*="vv-stay"]{object-position:50% 42%}
 .inner-hero.has-image>img[src*="vv-stay"],
 .inner-hero.has-image>img[src*="vv-room"]{object-position:50% 50%}
 .inner-hero.has-image>img[src*="vv-aerial"],
@@ -912,4 +917,86 @@ html,body{overflow-x:hidden}
 @media (max-width:800px){
   .vv-menubook-page[data-kind="section"]{min-height:360px}
   .vv-menubook-item{font-size:12px}
+}
+
+/* О Вилле: collage hero — sharp site photos, title on a paper plate */
+.inner-hero.vv-hero-collage{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:var(--ink,#153d37);
+  min-height:min(68vh,640px);
+  display:block;
+  padding:0;
+  background:var(--paper,#f4f0e8);
+}
+.vv-hero-collage-grid{
+  position:absolute;inset:0;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1.2fr 1fr;
+  gap:4px;
+  background:var(--paper,#f4f0e8);
+}
+.vv-hero-collage-grid img{
+  width:100%;height:100%;
+  object-fit:cover;
+  display:block;
+}
+.vv-hero-collage-grid .vv-hc-house{grid-column:1/-1;grid-row:1;object-position:50% 56%}
+.vv-hero-collage-grid .vv-hc-terr{grid-column:1;grid-row:2;object-position:50% 28%}
+.vv-hero-collage-grid .vv-hc-tent{grid-column:2;grid-row:2;object-position:50% 48%}
+.vv-hero-collage-grid .vv-hc-hall{display:none}
+@media (min-width:800px){
+  /* House spans the left so the paper plate sits on it; hall and tent stay fully visible on the right. */
+  .vv-hero-collage-grid{grid-template-columns:1.2fr 1fr;grid-template-rows:1fr 1fr}
+  .vv-hero-collage-grid .vv-hc-house{grid-column:1;grid-row:1/-1;display:block}
+  .vv-hero-collage-grid .vv-hc-hall{grid-column:2;grid-row:1;display:block;object-position:50% 50%}
+  .vv-hero-collage-grid .vv-hc-tent{grid-column:2;grid-row:2;display:block}
+  .vv-hero-collage-grid .vv-hc-terr{display:none}
+}
+.vv-hero-collage .inner-hero-content{
+  position:relative;z-index:2;
+  display:flex;align-items:flex-end;
+  min-height:min(68vh,640px);
+  padding:28px 0 36px;
+  max-width:none;
+}
+.vv-hero-collage .vv-hero-plate{
+  background:rgba(244,240,232,.95);
+  color:var(--ink,#153d37);
+  padding:20px 26px 22px;
+  border-radius:24px;
+  max-width:min(560px,100%);
+  box-shadow:0 18px 50px rgba(21,61,55,.14);
+}
+.vv-hero-collage .vv-hero-plate h1{
+  color:var(--ink,#153d37);
+  margin:8px 0 16px;
+}
+.vv-hero-collage .vv-hero-plate .hero-eyebrow,
+.vv-hero-collage .vv-hero-plate .hero-eyebrow a{color:#a3472f}
+.vv-hero-collage .inner-hero-shade{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .vv-hero-collage-grid img{
+    opacity:0;
+    transform:scale(1.05);
+    animation:vv-hc-in .85s cubic-bezier(.23,1,.32,1) forwards;
+  }
+  .vv-hero-collage-grid .vv-hc-house{animation-delay:.05s}
+  .vv-hero-collage-grid .vv-hc-hall{animation-delay:.14s}
+  .vv-hero-collage-grid .vv-hc-terr{animation-delay:.22s}
+  .vv-hero-collage-grid .vv-hc-tent{animation-delay:.3s}
+  @keyframes vv-hc-in{
+    from{opacity:0;transform:scale(1.05)}
+    to{opacity:1;transform:scale(1)}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .vv-hero-collage-grid img{opacity:1;transform:none;animation:none}
+}
+@media (max-width:720px){
+  .inner-hero.vv-hero-collage,
+  .vv-hero-collage .inner-hero-content{min-height:min(78svh,620px)}
+  .vv-hero-collage .vv-hero-plate{padding:16px 18px 18px;border-radius:18px}
 }
