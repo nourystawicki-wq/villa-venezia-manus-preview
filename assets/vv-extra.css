@@ -621,3 +621,249 @@ dialog.vv-window[open]{position:fixed;inset:0;margin:auto;height:fit-content}
   .home-evidence-images a:hover img,
   .vv-stas-card:hover img{transform:none!important}
 }
+
+/* ---------- overflow guard: accidental sideways swipe was a bug, do not restore ---------- */
+html,body{overflow-x:hidden}
+.site-shell{overflow-x:clip;max-width:100%}
+
+/* Inner hero crop: keep faces in frame (Кухня — повар в чёрном кителе и команда) */
+.inner-hero.has-image{min-height:560px}
+.inner-hero.has-image>img{object-fit:cover;object-position:50% 30%}
+.inner-hero.has-image>img[src*="vv-kitchen-chef"]{object-position:50% 12%}
+.inner-hero.has-image>img[src*="vv-spa-chan"]{object-position:50% 28%}
+.inner-hero.has-image>img[src*="vv-build-ceremony"]{object-position:50% 18%}
+.inner-hero.has-image>img[src*="vv-occ-wedding"]{object-position:50% 28%}
+.inner-hero.has-image>img[src*="vv-gal-hall"]{object-position:50% 40%}
+.inner-hero.has-image>img[src*="vv-hall"]{object-position:50% 40%}
+.inner-hero.has-image>img[src*="vv-stay"],
+.inner-hero.has-image>img[src*="vv-room"]{object-position:50% 50%}
+.inner-hero.has-image>img[src*="vv-aerial"],
+.inner-hero.has-image>img[src*="vv-facade"],
+.inner-hero.has-image>img[src*="vv-route-map"]{object-position:50% 50%}
+@media (min-width:1366px){
+  .inner-hero.has-image{min-height:min(68vh,720px)}
+}
+@media (max-width:720px){
+  .inner-hero.has-image{min-height:72vw;min-height:min(68svh,560px)}
+  .inner-hero.has-image>img[src*="vv-kitchen-chef"]{object-position:50% 10%}
+}
+
+/* Empty «Ещё» / «остановка» left column: drop the hollow sidebar */
+.page-intro.vv-intro-plain{
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(28px,5vw,64px);
+  align-items:start;
+}
+.page-intro.vv-intro-plain.vv-intro-solo{grid-template-columns:1fr}
+.page-intro.vv-intro-plain.vv-intro-solo .page-intro-copy{max-width:720px}
+.page-intro.vv-intro-plain .page-intro-title{display:none}
+.page-intro.vv-intro-plain:before,
+.page-intro.vv-intro-plain .page-intro-title:before,
+.page-intro.vv-intro-plain .page-intro-title:after{content:none!important;display:none!important}
+.vv-intro-side{margin:0}
+.vv-intro-side img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:22px;display:block}
+@media (max-width:800px){
+  .page-intro.vv-intro-plain{grid-template-columns:1fr;gap:28px}
+  .vv-intro-side img{aspect-ratio:5/4}
+}
+
+/* Kitchen intro: flip-book menu in the former empty column */
+.page-intro.vv-intro-kitchen{
+  display:grid;
+  grid-template-columns:minmax(230px,.86fr) minmax(0,1.14fr);
+  gap:clamp(24px,4.5vw,56px);
+  align-items:start;
+  position:relative;
+}
+.page-intro.vv-intro-kitchen .page-intro-title,
+.page-intro.vv-intro-kitchen:before,
+.vv-intro-kitchen .page-intro-title:before,
+.vv-intro-kitchen .page-intro-title:after{content:none!important;display:none!important}
+.vv-menubook-wrap{
+  position:sticky;
+  top:96px;
+  z-index:2;
+  max-width:380px;
+  width:100%;
+}
+.vv-menubook{
+  position:relative;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.35),transparent 30%),
+    linear-gradient(90deg,#efe4d2,#f7f1e6 8%,#f3eadc 92%,#e4d5be);
+  border-radius:6px 16px 16px 6px;
+  box-shadow:
+    -8px 0 0 -4px #d7c4a6,
+    -12px 0 0 -7px #cbb594,
+    0 18px 40px rgba(21,61,55,.16),
+    0 2px 0 rgba(255,255,255,.55) inset;
+  padding:10px 12px 14px 18px;
+  min-height:420px;
+}
+.vv-menubook:before{
+  content:"";
+  position:absolute;left:0;top:10px;bottom:10px;width:10px;
+  background:repeating-linear-gradient(180deg,#c35b3f 0 8px,transparent 8px 22px);
+  border-radius:2px;
+  opacity:.55;
+}
+.vv-menubook-stage{
+  position:relative;
+  height:430px;
+  overflow:hidden;
+  border-radius:2px 10px 10px 2px;
+  background:#fbf7ef;
+}
+.vv-menubook-page{
+  position:absolute;
+  inset:0;
+  padding:28px 24px 24px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  background:#fbf7ef;
+  color:var(--ink);
+  opacity:0;
+  transform:translateX(18px);
+  pointer-events:none;
+  transition:opacity .55s ease, transform .55s cubic-bezier(.23,1,.32,1);
+}
+.vv-menubook-page.is-on{
+  opacity:1;
+  transform:none;
+  pointer-events:auto;
+  z-index:1;
+}
+.vv-menubook-page.is-exit{
+  opacity:0;
+  transform:translateX(-24px) rotateY(-8deg);
+}
+.vv-menubook-page[data-kind="cover"]{
+  justify-content:flex-end;
+  color:#fff;
+  background:#1a3d36;
+}
+.vv-menubook-coverimg{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;
+  z-index:0;
+}
+.vv-menubook-page[data-kind="cover"]:after{
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(16,40,35,.1) 20%,rgba(16,40,35,.82));
+  z-index:1;
+}
+.vv-menubook-page[data-kind="cover"] .vv-menubook-body{position:relative;z-index:2}
+.vv-menubook-kicker{
+  margin:0 0 8px;
+  font-size:10px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--terra);
+}
+.vv-menubook-page[data-kind="cover"] .vv-menubook-kicker{color:var(--sand)}
+.vv-menubook-dish{
+  margin:0;
+  font:600 clamp(28px,4vw,38px)/.95 var(--display);
+  letter-spacing:-.04em;
+}
+.vv-menubook-sub{
+  margin:12px 0 0;
+  font-size:14px;
+  line-height:1.45;
+  color:var(--ink-soft,#3d5c56);
+}
+.vv-menubook-page[data-kind="cover"] .vv-menubook-sub{color:rgba(255,255,255,.88)}
+.vv-menubook-dish[data-has-photo]{cursor:pointer;text-decoration-line:underline;text-decoration-style:dotted;text-underline-offset:4px}
+.vv-menubook-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin-top:10px;padding-left:4px;
+}
+.vv-menubook-nav button{
+  width:36px;height:36px;border:1px solid rgba(21,61,55,.18);
+  background:#fffdf8;border-radius:50%;color:var(--ink);
+  font-size:20px;line-height:1;cursor:pointer;
+}
+.vv-menubook-nav button:disabled{opacity:.35;cursor:default}
+.vv-menubook-dots{display:flex;gap:6px;flex:1;justify-content:center}
+.vv-menubook-dots button{
+  width:7px;height:7px;padding:0;border-radius:50%;
+  background:rgba(21,61,55,.25);border:0;min-width:7px;
+}
+.vv-menubook-dots button.is-on{background:var(--terra);transform:scale(1.15)}
+.vv-dish-pop{
+  position:absolute;z-index:8;width:min(240px,64vw);
+  pointer-events:none;
+  opacity:0;transform:scale(.92) translateY(10px);
+  transition:opacity .35s ease, transform .35s cubic-bezier(.23,1,.32,1);
+  background:#fff;border-radius:16px;overflow:hidden;
+  box-shadow:0 16px 40px rgba(21,61,55,.25);
+}
+.vv-dish-pop.is-on{opacity:1;transform:none}
+.vv-dish-pop img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.vv-dish-pop span{display:block;padding:8px 10px 10px;font-size:11px;color:var(--ink)}
+
+/* Optional поварёнок: ?cook=1 */
+ .vv-cook{
+  position:absolute;left:0;bottom:44px;z-index:4;
+  width:88px;height:104px;pointer-events:none;
+  transform:translateX(-120%);
+}
+.vv-cook.is-run{animation:vv-cook-run 3.2s ease-in-out forwards}
+@keyframes vv-cook-run{
+  0%{transform:translateX(-120%) translateY(0)}
+  35%{transform:translateX(28%) translateY(0)}
+  48%{transform:translateX(36%) translateY(-6px)}
+  58%{transform:translateX(40%) translateY(0)}
+  100%{transform:translateX(130%) translateY(0);opacity:0}
+}
+ .vv-cook svg{width:88px;height:104px;display:block;overflow:visible}
+.vv-cook .leg-l,.vv-cook .leg-r{transform-box:fill-box;transform-origin:top center}
+.vv-cook.is-run .leg-l{animation:vv-leg 0.32s linear infinite}
+.vv-cook.is-run .leg-r{animation:vv-leg 0.32s linear infinite reverse}
+@keyframes vv-leg{
+  0%{transform:rotate(-28deg)}
+  50%{transform:rotate(28deg)}
+  100%{transform:rotate(-28deg)}
+}
+
+@media (max-width:800px){
+  .page-intro.vv-intro-kitchen{grid-template-columns:1fr}
+  .vv-menubook-wrap{position:static;max-width:none;margin:0 -5vw}
+  .vv-menubook{
+    border-radius:0;box-shadow:none;background:transparent;
+    padding:0 5vw;min-height:0;
+  }
+  .vv-menubook:before{display:none}
+  .vv-menubook-stage{
+    display:flex;height:auto;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scroll-padding:5vw;
+    gap:12px;background:transparent;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .vv-menubook-stage::-webkit-scrollbar{display:none}
+  .vv-menubook-page{
+    position:relative;inset:auto;
+    flex:0 0 min(78vw,320px);
+    min-height:280px;
+    scroll-snap-align:start;
+    opacity:1;transform:none;pointer-events:auto;
+    border-radius:16px;
+    box-shadow:0 10px 28px rgba(21,61,55,.12);
+    overflow:hidden;
+  }
+  .vv-menubook-page.is-exit{opacity:1;transform:none}
+  .vv-menubook-nav{display:none}
+  .vv-cook{bottom:auto;top:12px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .vv-menubook-page,
+  .vv-dish-pop{transition:none!important;transform:none!important}
+  .vv-cook,.vv-cook.is-run,.vv-cook .leg-l,.vv-cook .leg-r{animation:none!important;display:none!important}
+}
+
+/* leftover Manus route label on every inner hero crumb */
+.inner-hero-content .hero-eyebrow:after,
+.vv-crumbs:after{content:none!important;display:none!important}

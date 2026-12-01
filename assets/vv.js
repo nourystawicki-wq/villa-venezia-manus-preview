@@ -330,3 +330,198 @@
   });
   start();
 })();
+
+/* Flip-book banquet menu on /kuhnya/: auto-turn, swipe/click, optional dish photo popups, optional ?cook=1 */
+(function () {
+  var root = document.querySelector('[data-vv-menubook]');
+  if (!root) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stage = root.querySelector('.vv-menubook-stage');
+  var pages = Array.prototype.slice.call(root.querySelectorAll('.vv-menubook-page'));
+  var dotsWrap = root.querySelector('.vv-menubook-dots');
+  var prevBtn = root.querySelector('.vv-menubook-prev');
+  var nextBtn = root.querySelector('.vv-menubook-next');
+  var wrap = root.closest('.vv-menubook-wrap') || root;
+  if (!pages.length) return;
+  var i = Math.max(0, pages.findIndex(function (p) { return p.classList.contains('is-on'); }));
+  var timer = null;
+  var pop = null;
+  var mobile = function () { return window.matchMedia('(max-width:800px)').matches; };
+
+  pages.forEach(function (p, n) {
+    if (!dotsWrap) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Страница ' + (n + 1));
+    b.addEventListener('click', function () { go(n, true); });
+    dotsWrap.appendChild(b);
+  });
+
+  function syncDots() {
+    if (!dotsWrap) return;
+    Array.prototype.forEach.call(dotsWrap.children, function (b, n) {
+      b.classList.toggle('is-on', n === i);
+    });
+    if (prevBtn) prevBtn.disabled = i === 0;
+    if (nextBtn) nextBtn.disabled = i === pages.length - 1;
+  }
+
+  function go(n, user) {
+    n = Math.max(0, Math.min(pages.length - 1, n));
+    if (n === i && pages[i].classList.contains('is-on')) { syncDots(); return; }
+    hidePop();
+    var prev = i;
+    i = n;
+    pages.forEach(function (p, k) {
+      p.classList.toggle('is-exit', k === prev && prev !== i && !reduce && !mobile());
+      p.classList.toggle('is-on', k === i);
+      p.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    });
+    if (mobile()) {
+      var on = pages[i];
+      try { on.scrollIntoView({ inline: 'start', block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); } catch (e) {}
+    }
+    syncDots();
+    if (user) restart();
+  }
+
+  function next() { go(i + 1 >= pages.length ? 0 : i + 1, false); }
+  function restart() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    if (reduce) return;
+    timer = setInterval(next, 4800);
+  }
+
+  if (prevBtn) prevBtn.addEventListener('click', function () { go(i - 1, true); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { go(i + 1, true); });
+
+  stage.addEventListener('click', function (e) {
+    if (e.target.closest('.vv-menubook-dish[data-has-photo], .vv-dish-pop, button')) return;
+    if (mobile()) return;
+    var r = stage.getBoundingClientRect();
+    if (e.clientX < r.left + r.width / 2) go(i - 1, true);
+    else go(i + 1, true);
+  });
+
+  /* swipe */
+  var sx = 0, sy = 0, t0 = 0;
+  stage.addEventListener('pointerdown', function (e) {
+    sx = e.clientX; sy = e.clientY; t0 = Date.now();
+  });
+  stage.addEventListener('pointerup', function (e) {
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    if (Date.now() - t0 > 800) return;
+    if (dx < 0) go(i + 1, true);
+    else go(i - 1, true);
+  });
+
+  if (mobile() && !reduce) {
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        if (en.isIntersecting && en.intersectionRatio > 0.6) {
+          var n = pages.indexOf(en.target);
+          if (n >= 0 && n !== i) { i = n; syncDots(); }
+        }
+      });
+    }, { root: stage, threshold: 0.6 });
+    pages.forEach(function (p) { io.observe(p); });
+  }
+
+  /* Optional photo popup — only if a dish has a real photo in data-photo */
+  function hidePop() {
+    if (pop) { pop.classList.remove('is-on'); }
+  }
+  function showPop(page, anchor) {
+    var src = page.getAttribute('data-photo') || '';
+    var alt = page.getAttribute('data-photo-alt') || '';
+    if (!src) return;
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.className = 'vv-dish-pop';
+      pop.innerHTML = '<img alt=""><span></span>';
+      wrap.appendChild(pop);
+    }
+    pop.querySelector('img').src = src;
+    pop.querySelector('img').alt = alt;
+    pop.querySelector('span').textContent = (page.querySelector('.vv-menubook-dish') || {}).textContent || '';
+    var ar = anchor.getBoundingClientRect();
+    var wr = wrap.getBoundingClientRect();
+    var left = ar.right - wr.left + 12;
+    if (left + 240 > wr.width) left = ar.left - wr.left - 252;
+    if (left < 0) left = 8;
+    var top = ar.top - wr.top - 10;
+    if (top < 0) top = 0;
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+    requestAnimationFrame(function () { pop.classList.add('is-on'); });
+  }
+  pages.forEach(function (p) {
+    var src = p.getAttribute('data-photo') || '';
+    if (!src || p.getAttribute('data-kind') !== 'dish') return;
+    var title = p.querySelector('.vv-menubook-dish');
+    if (!title) return;
+    title.setAttribute('data-has-photo', '');
+    title.tabIndex = 0;
+    title.addEventListener('mouseenter', function () { if (!mobile()) showPop(p, title); });
+    title.addEventListener('mouseleave', hidePop);
+    title.addEventListener('focus', function () { showPop(p, title); });
+    title.addEventListener('blur', hidePop);
+    title.addEventListener('click', function (e) {
+      if (!mobile()) return;
+      e.stopPropagation();
+      if (pop && pop.classList.contains('is-on')) hidePop();
+      else showPop(p, title);
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (pop && !e.target.closest('.vv-menubook-dish, .vv-dish-pop')) hidePop();
+  });
+
+  /* Merge photos from data/menu.json if later filled (preview-safe) */
+  var src = root.getAttribute('data-menu-src');
+  if (src) {
+    fetch(src, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+      if (!data || !data.pages) return;
+      data.pages.forEach(function (pg, n) {
+        if (!pages[n] || pages[n].getAttribute('data-kind') !== 'dish') return;
+        if (!pg.photo) return;
+        var path = src.replace(/[^/]+$/, '') + '../assets/img/' + pg.photo;
+        /* data/menu.json → ../assets/img/ from /data/ or from page-relative data-menu-src */
+        path = root.getAttribute('data-menu-src').replace(/data\/menu\.json$/, 'assets/img/' + pg.photo);
+        pages[n].setAttribute('data-photo', path);
+        pages[n].setAttribute('data-photo-alt', pg.photo_alt || '');
+        var title = pages[n].querySelector('.vv-menubook-dish');
+        if (title && !title.hasAttribute('data-has-photo')) {
+          title.setAttribute('data-has-photo', '');
+        }
+      });
+    }).catch(function () {});
+  }
+
+  /* Optional cartoon cook: ?cook=1 */
+  var cook = wrap.querySelector('.vv-cook');
+  var wantCook = /(?:\?|&)cook=1(?:&|$)/.test(location.search);
+  if (cook && wantCook && !reduce) {
+    cook.hidden = false;
+    /* Start on the cover; cook «opens» the menu mid-run */
+    go(0, true);
+    if (timer) { clearInterval(timer); timer = null; }
+    requestAnimationFrame(function () { cook.classList.add('is-run'); });
+    setTimeout(function () { go(1, true); }, 1600);
+    cook.addEventListener('animationend', function () {
+      cook.hidden = true;
+      cook.classList.remove('is-run');
+      restart();
+    });
+  } else {
+    if (cook) cook.hidden = true;
+    syncDots();
+    restart();
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && timer) { clearInterval(timer); timer = null; }
+    else if (!document.hidden && !reduce) restart();
+  });
+})();
