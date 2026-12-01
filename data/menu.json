@@ -1,0 +1,46 @@
+{
+  "comment": "Только блюда и формулировки, уже опубликованные на /kuhnya/. Поле photo заполнять только когда фото явно показывает именно это блюдо. Сейчас фото блюд нет — оставляем пустыми, пока Стас не пришлёт снимки.",
+  "pages": [
+    {
+      "id": "cover",
+      "kind": "cover",
+      "kicker": "Вилла Венеция",
+      "title": "Банкетное меню",
+      "subtitle": "от 3 800 ₽ на человека",
+      "photo": "vv-kitchen-buffet-2022.webp",
+      "photo_alt": "Банкетный стол с закусками и горячим в зале"
+    },
+    {
+      "id": "duck",
+      "kind": "dish",
+      "title": "Утка шеф-копчения",
+      "subtitle": "",
+      "photo": "",
+      "photo_alt": ""
+    },
+    {
+      "id": "buzhenina",
+      "kind": "dish",
+      "title": "Духовая буженина",
+      "subtitle": "",
+      "photo": "",
+      "photo_alt": ""
+    },
+    {
+      "id": "roastbeef",
+      "kind": "dish",
+      "title": "Ростбиф",
+      "subtitle": "",
+      "photo": "",
+      "photo_alt": ""
+    },
+    {
+      "id": "closing",
+      "kind": "note",
+      "title": "И другие вкусности от шефа",
+      "subtitle": "Банкетное меню — от 3 800 ₽ на человека",
+      "photo": "",
+      "photo_alt": ""
+    }
+  ]
+}
