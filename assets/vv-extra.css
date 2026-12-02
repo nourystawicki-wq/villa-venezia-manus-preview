@@ -1,4 +1,4 @@
-/* Вилла Венеция: дополнения к дизайн-системе Manus «Сад после церемонии» (статическая версия) */
+/* Вилла Венеция: дополнения к дизайн-системе «Сад после церемонии» (статическая версия) */
 img{max-width:100%;height:auto}
 .burger,.burger:before,.burger:after{display:block;width:18px;height:2px;background:currentColor;border-radius:2px;position:relative;transition:transform .2s}
 .burger:before,.burger:after{content:"";position:absolute;left:0}.burger:before{top:-6px}.burger:after{top:6px}
@@ -304,7 +304,7 @@ html[data-hero="f"] .vv-hero-still-cartoon{opacity:1;object-position:50% 60%}
 dialog.vv-window[open]{position:fixed;inset:0;margin:auto;height:fit-content}
 .vv-window-body a[href^="https://wa.me"]{display:inline-flex;align-items:center;min-height:46px;margin:6px 0;padding:0 20px;border-radius:999px;background:var(--terra);color:#fff;font-weight:700;font-size:12px;letter-spacing:.06em;text-decoration:none}
 
-/* Настоящий круглый логотип вместо знака Manus */
+/* Настоящий круглый логотип вместо прежнего знака */
 .brand:after{display:none!important}
 .brand-mark{width:52px!important;height:52px!important;object-fit:contain;border-radius:50%;flex:none}
 .footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
@@ -314,7 +314,7 @@ dialog.vv-window[open]{position:fixed;inset:0;margin:auto;height:fit-content}
   .brand-mark{width:46px!important;height:46px!important}
   .footer-mark,.footer-brand .brand-mark{width:88px!important;height:88px!important}
 }
-/* Убрать водяной знак-букву Manus на тёмных полосах */
+/* Убрать водяной знак-букву на тёмных полосах */
 .home-cta:after,.route-cta:after{content:none!important}
 
 /* Маршрут 2ГИС: превью карты и лайтбокс */
@@ -870,7 +870,7 @@ html,body{overflow-x:hidden}
   .vv-cook,.vv-cook.is-run,.vv-cook .leg-l,.vv-cook .leg-r{animation:none!important;display:none!important}
 }
 
-/* leftover Manus route label on every inner hero crumb */
+/* leftover route label on every inner hero crumb */
 .inner-hero-content .hero-eyebrow:after,
 .vv-crumbs:after{content:none!important;display:none!important}
 

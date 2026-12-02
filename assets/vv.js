@@ -176,7 +176,7 @@
 
 })();
 
-/* Меню (статическая версия дизайна Manus) */
+/* Меню (статическая версия) */
 (function () {
   var nav = document.querySelector('.main-nav'), t = document.querySelector('.mobile-toggle');
   if (t && nav) t.addEventListener('click', function () { var o = nav.classList.toggle('is-open'); t.setAttribute('aria-expanded', o); t.setAttribute('aria-label', o ? 'Закрыть меню' : 'Открыть меню'); });
